@@ -2,7 +2,7 @@
 
 ## Description ##
 
-This plugin provides an Cap-Captcha field on subscribe forms. See https://trycap.dev/ for information on how Cap works.
+This plugin provides an Cap-Captcha field on subscribe forms. See https://trycap.dev/ for information on how Cap works. The plugin based on codes from Duncan Camerons hCaptcha-Plugin.
 
 ## Installation ##
 

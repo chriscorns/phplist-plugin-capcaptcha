@@ -4,8 +4,8 @@
  *
  * This file is a part of CapCaptchaPlugin.
  *
- * @author    Duncan Cameron
- * @copyright 2021 Duncan Cameron
+ * @author    Chris Max Corns
+ * @copyright 2026 Chris Max Corns
  * @license   http://www.gnu.org/licenses/gpl.html GNU General Public License, Version 3
  *
  * @see       https://trycap.dev/
@@ -41,67 +41,8 @@ class CapCaptchaPlugin extends phplistPlugin
     public $name = 'CapCaptcha Plugin';
     public $description = 'Adds an CapCaptcha field to subscribe forms';
     public $documentationUrl = 'https://github.com/chriscorns/phplist-plugin-capcaptcha';
-    public $authors = 'Markus Breitschuh';
+    public $authors = 'Chris Max Corns';
     public $coderoot;
-
-    /**
-     * Derive the Google language code from the subscribe page language file name.
-     *
-     * @see https://developers.google.com/recaptcha/docs/language
-     *
-     * @param string $languageFile the language file name
-     *
-     * @return string the language code, or an empty string when it cannot
-     *                be derived
-     */
-    private function languageCode($languageFile)
-    {
-        $fileToCode = array(
-            'afrikaans.inc' => 'af',
-            'arabic.inc' => 'ar',
-            'belgianflemish.inc' => '',
-            'bosnian.inc' => 'bs',
-            'bulgarian.inc' => 'bg',
-            'catalan.inc' => 'ca',
-            'croatian.inc' => 'hr',
-            'czech.inc' => 'cs',
-            'danish.inc' => 'da',
-            'dutch.inc' => 'nl',
-            'english-gaelic.inc' => 'en-GB',
-            'english.inc' => 'en-GB',
-            'english-usa.inc' => 'en',
-            'estonian.inc' => 'et',
-            'finnish.inc' => 'fi',
-            'french.inc' => 'fr',
-            'german.inc' => 'de',
-            'greek.inc' => 'el',
-            'hebrew.inc' => 'iw',
-            'hungarian.inc' => 'hu',
-            'indonesian.inc' => 'id',
-            'italian.inc' => 'it',
-            'japanese.inc' => 'ja',
-            'latinamerican.inc' => 'es',
-            'norwegian.inc' => 'no',
-            'persian.inc' => 'fa',
-            'polish.inc' => 'pl',
-            'portuguese.inc' => 'pt',
-            'portuguese_pt.inc' => 'pt-PT',
-            'romanian.inc' => 'ro',
-            'russian.inc' => 'ru',
-            'serbian.inc' => 'sr',
-            'slovenian.inc' => 'sl',
-            'spanish.inc' => 'es',
-            'swedish.inc' => 'sv',
-            'swissgerman.inc' => 'de-CH',
-            'tchinese.inc' => 'zh-TW',
-            'turkish.inc' => 'tr',
-            'ukrainian.inc' => 'uk',
-            'usa.inc' => 'en',
-            'vietnamese.inc' => 'vi',
-        );
-
-        return isset($fileToCode[$languageFile]) ? $fileToCode[$languageFile] : '';
-    }
 
     /**
      * Class constructor.
