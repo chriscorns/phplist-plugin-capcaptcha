@@ -1,0 +1,25 @@
+# CapCaptcha Plugin #
+
+## Description ##
+
+This plugin provides an Cap-Captcha field on subscribe forms. See https://trycap.dev/ for information on how Cap works.
+
+## Installation ##
+
+### Dependencies ###
+
+The plugin requires phplist version 3.6.11 or later and php version 7 or later.
+
+The plugin also requires the CommonPlugin version 3.28.0 or later.
+
+You must also create a site key on your Cap instance, then enter the site key and the secret key into the plugin's settings.
+
+### Install through phplist ###
+
+Install on the Manage Plugins page (menu Config > Plugins) using the package URL
+`https://services.filmtheaterbetriebe.de/sources/phplist_plugins/cap_captcha/master.zip`
+
+## Version history ##
+
+    version         Description
+    1.0.0+20260824  First release
