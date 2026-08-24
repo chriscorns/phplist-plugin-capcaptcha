@@ -40,7 +40,7 @@ class CapCaptchaPlugin extends phplistPlugin
      */
     public $name = 'CapCaptcha Plugin';
     public $description = 'Adds an CapCaptcha field to subscribe forms';
-    public $documentationUrl = 'https://services.filmtheaterbetriebe.de/sources/phplist_plugins/cap_captcha/README.md';
+    public $documentationUrl = 'https://github.com/chriscorns/phplist-plugin-capcaptcha';
     public $authors = 'Markus Breitschuh';
     public $coderoot;
 

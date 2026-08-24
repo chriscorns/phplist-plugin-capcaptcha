@@ -17,7 +17,7 @@ You must also create a site key on your Cap instance, then enter the site key an
 ### Install through phplist ###
 
 Install on the Manage Plugins page (menu Config > Plugins) using the package URL
-`https://services.filmtheaterbetriebe.de/sources/phplist_plugins/cap_captcha/master.zip`
+`https://github.com/chriscorns/phplist-plugin-capcaptcha/archive/master.zip`
 
 ## Version history ##
 
