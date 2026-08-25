@@ -1,2 +1,5 @@
+version 1.0.1+20260825
+      Some bugfixes and small changes
+
 version 1.0.0+20260824
       Release based on the hCaptcha plugin

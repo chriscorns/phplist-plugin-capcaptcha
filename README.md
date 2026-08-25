@@ -24,4 +24,5 @@ Install on the Manage Plugins page (menu Config > Plugins) using the package URL
 ## Version history ##
 
     version         Description
+	1.0.1+20260825	Some bugfixes and small changes
     1.0.0+20260824  First release

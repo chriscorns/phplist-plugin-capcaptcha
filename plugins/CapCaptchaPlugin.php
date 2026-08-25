@@ -10,7 +10,6 @@
  *
  * @see       https://trycap.dev/
  */
-use phpList\plugin\Common\FrontendTranslator;
 use phpList\plugin\Common\Logger;
 use phpList\plugin\Common\StringStream;
 
@@ -31,6 +30,12 @@ class CapCaptchaPlugin extends phplistPlugin
 
     /** @var string the secret key */
     private $secretKey;
+
+    /** @var string the error message */
+    private $error_message;
+
+    /** @var string the css class of code block */
+    private $css_class;
 
     /** @var bool whether the site and secret keys have been entered */
     private $keysEntered;
@@ -106,6 +111,20 @@ class CapCaptchaPlugin extends phplistPlugin
                 'allowempty' => false,
                 'category' => 'CapCaptcha',
             ),
+            'capcaptcha_cssclass' => array(
+                'description' => s('CSS class of captcha code block'),
+                'type' => 'text',
+                'value' => '',
+                'allowempty' => true,
+                'category' => 'CapCaptcha',
+            ),
+            'capcaptcha_errmsg' => array(
+                'description' => s('Message to be displayed if CAPTCHA is not checked'),
+                'type' => 'text',
+                'value' => s('Please complete the captcha'),
+                'allowempty' => false,
+                'category' => 'CapCaptcha',
+            )
         );
 
         parent::activate();
@@ -113,6 +132,8 @@ class CapCaptchaPlugin extends phplistPlugin
         $this->baseURI = getConfig('capcaptcha_baseuri');
         $this->siteKey = getConfig('capcaptcha_sitekey');
         $this->secretKey = getConfig('capcaptcha_secretkey');
+        $this->error_message = getConfig('capcaptcha_errmsg');
+        $this->css_class = getConfig('capcaptcha_cssclass');
         $this->keysEntered = $this->baseURI !== '' && $this->siteKey !== '' && $this->secretKey !== '';
     }
 
@@ -126,6 +147,8 @@ class CapCaptchaPlugin extends phplistPlugin
      */
     public function displaySubscriptionChoice($pageData, $userID = 0)
     {
+		global $language_module;
+		
         if (empty($pageData['capcaptcha_include'])) {
             return '';
         }
@@ -133,64 +156,55 @@ class CapCaptchaPlugin extends phplistPlugin
         if (!$this->keysEntered) {
             return '';
         }
-		
+
         $apiUrl = $this->baseURI;
 		if ((strlen($apiUrl) > 9) && (substr($apiUrl, -1) != '/')) $apiUrl = "{$apiUrl}/";
 		
-		$strWidgetId = 'capw_def';
-		$jsWidget = "<script src=\"{$apiUrl}assets/widget.js\"></script>";
-		$jsFloating = '';
-		$strFloatingMode = 'false';
-		$strFloatingPosition = '';
-		if ($pageData['capcaptcha_floating'] != 'no') {
-			$strWidgetId = 'capw_flt';
-			$jsFloating = "<script src=\"{$apiUrl}assets/floating.js\"></script>";
-			$strFloatingMode = 'true';
-			$strFloatingPosition = $pageData['capcaptcha_floating'];
-		}
-		$strWidgetId = $strWidgetId.strval(time());
+		$strWidgetId = 'capw_'.strval(time());
+		$strFloatingMode = ($pageData['capcaptcha_floating'] == 'no') ? 'false' : 'true';
+		$strErrorMessage = addslashes($this->error_message);
 		
-        $format = <<<'END'
-%s
-%s
-<cap-widget id="%s" data-cap-api-endpoint="%s%s/"></cap-widget>
-<script type="text/javascript">
-$( document ).ready(function() {
-	var cap_solved = false;
-	var cap_floatingmode = %s;
-	if (cap_floatingmode) {
-		$("form[name=subscribeform] input[type=submit]").attr('data-cap-floating', '#%s').attr('data-cap-floating-position', '%s');
-	}
-	const widget = document.querySelector("cap-widget");
-	widget.addEventListener("solve", (e) => {
-	  const token = e.detail.token;
-	  if ((typeof(token) == 'string') && (token.length > 10)) return true;
-	});
-    $("form[name=subscribeform]").submit(function(ev) {
-        if (cap_solved) {
-            return true;
-        } else {
-			alert("%s");
-		}
-        return false;
-    });
-});
-</script>
+        $code = <<<END
+<div class="{$this->css_class}">
+	<cap-widget id="{$strWidgetId}" data-cap-api-endpoint="{$apiUrl}{$this->siteKey}/"></cap-widget>
+	<script type="text/javascript">
+		document.addEventListener('DOMContentLoaded', function() {
+			var cap_solved = false;
+			var cap_floatingmode = {$strFloatingMode};
+			window.CAP_CUSTOM_WASM_URL = "{$apiUrl}assets/cap_wasm_bg.wasm";
+			const widget = document.querySelector('cap-widget');
+			const frmsbm = document.querySelector('form[name="subscribeform"] input[type="submit"]');
+			
+			widget.addEventListener('solve', (e) => {
+			  const token = e.detail.token;
+			  if ((typeof(token) == 'string') && (token.length > 10)) cap_solved = true;
+			});
+			
+			try {
+				if (cap_floatingmode) {
+					frmsbm.setAttribute('data-cap-floating', '#{$strWidgetId}');
+					frmsbm.setAttribute('data-cap-floating-position', '{$pageData['capcaptcha_floating']}');
+				}
+				frmsbm.addEventListener('submit', function (e) {
+					if (cap_solved) {
+						return true;
+					} else {
+						alert("{$strErrorMessage}");
+					}
+					return false;
+				}, false);
+			} catch(e){}
+			try {
+				const js_widget = import('{$apiUrl}assets/widget.js');
+				if (cap_floatingmode) {
+					const js_floating = import('{$apiUrl}assets/floating.js');
+				}
+			} catch(e){}
+		});
+	</script>
+</div>
 END;
-        $translator = new FrontendTranslator($pageData, $this->coderoot);
-
-        return sprintf(
-            $format,
-            $jsWidget,
-			$jsFloating,
-			$strWidgetId,
-			$apiUrl,
-            $this->siteKey,
-			$strFloatingMode,
-			$strWidgetId,
-			$strFloatingPosition,
-            addslashes($translator->s('Please complete the captcha'))
-        );
+        return $code;
     }
 
     /**
@@ -216,9 +230,7 @@ END;
         }
 
         if (empty($_POST['cap-token'])) {
-            $translator = new FrontendTranslator($pageData, $this->coderoot);
-
-            return $translator->s('Please complete the captcha');
+            return $this->error_message;
         }
 		
 		$apiUrl = $this->baseURI;
@@ -254,13 +266,12 @@ END;
      */
     public function displaySubscribepageEdit($pageData)
     {
-        $include = isset($pageData['capcaptcha_include']) ? (bool) $pageData['capcaptcha_include'] : false;
-        $notAsubscribe = isset($pageData['capcaptcha_not_asubscribe']) ? (bool) $pageData['capcaptcha_not_asubscribe'] : true;
-        $floating = isset($pageData['capcaptcha_floating']) ? $pageData['capcaptcha_floating'] : 'no';
+		$include = $pageData['capcaptcha_include'] ?? false;
+        $notAsubscribe = $pageData['capcaptcha_not_asubscribe'] ?? true;
+		$floating = $pageData['capcaptcha_floating'] ?? 'no';
         $html =
               CHtml::label(s('Include CapCaptcha in the subscribe page'), 'capcaptcha_include')
 			. CHtml::checkBox('capcaptcha_include', $include, array('value' => 1, 'uncheckValue' => 0))
-			. '<p></p>'
 			. CHtml::label(s('Do not validate CapCaptcha for asubscribe'), 'capcaptcha_not_asubscribe')
 			. CHtml::checkBox('capcaptcha_not_asubscribe', $notAsubscribe, array('value' => 1, 'uncheckValue' => 0))
 			. CHtml::label(s('Using the floating mode of the CapCaptcha widget'), 'capcaptcha_floating')
@@ -288,7 +299,7 @@ END;
                 VALUES
                 (%d, "capcaptcha_include", "%s"),
                 (%d, "capcaptcha_not_asubscribe", "%s"),
-                (%d, "capcaptcha_floating", "%s"),
+                (%d, "capcaptcha_floating", "%s")
                 ',
                 $tables['subscribepage_data'],
                 $id,
