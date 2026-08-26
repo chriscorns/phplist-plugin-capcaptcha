@@ -241,7 +241,7 @@ END;
 		  false, stream_context_create([
 			'http' => [
 			  'method' => 'POST',
-			  'header' => 'Content-Type: application/json',
+			  'header' => "Content-Type: application/json\r\nUser-Agent: CapTokenVerifier (for IP {$_SERVER['REMOTE_ADDR']})\r\n",
 			  'content' => json_encode(['secret'=>$this->secretKey,'response'=>$_POST['cap-token']])
 			]
 		  ])

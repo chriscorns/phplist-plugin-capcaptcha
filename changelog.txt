@@ -1,3 +1,6 @@
+version 1.0.2+20260826
+      Add user agent string with IP address info for siteverification
+
 version 1.0.1+20260825
       Some bugfixes and small changes
 
